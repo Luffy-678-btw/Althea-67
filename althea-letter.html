@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Promise to Althea</title>
+    
+    <!-- Importing Vintage & Modern Handwriting Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Reenie+Beanie&family=Special+Elite&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --paper-texture-url: url('https://www.transparenttextures.com/patterns/old-map.png');
+            --handwriting-font: 'Reenie Beanie', cursive; 
+            --header-font: 'Cinzel Decorative', serif; 
+            --bounty-font: 'Special Elite', monospace;
+        }
+
+        /* Reset and Base Layout */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            /* Deep cosmic background color */
+            background-color: #0b0f19; 
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ========================================================
+           NEW: COSMIC STARRY BACKGROUND EFFECTS
+        ======================================================== */
+        .starry-void {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* Generating 3 layers of stars with different sizes and speeds */
+        .stars-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 200%;
+            background-repeat: repeat;
+            opacity: 0.6;
+        }
+
+        /* Small Stars */
+        .stars-small {
+            background-image: 
+                radial-gradient(1px 1px at 20px 30px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 50px 160px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 80px 120px, #ffebd9, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 110px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 150px 90px, #d2e9ff, rgba(0,0,0,0));
+            background-size: 200px 200px;
+            animation: driftCosmic 120s linear infinite;
+        }
+
+        /* Medium Twinkling Stars */
+        .stars-medium {
+            background-image: 
+                radial-gradient(2px 2px at 30px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 180px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2.5px 2.5px at 160px 120px, #ffebd9, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 230px 200px, #d2e9ff, rgba(0,0,0,0));
+            background-size: 300px 300px;
+            animation: driftCosmic 80s linear infinite, twinkle 4s ease-in-out infinite alternate;
+        }
+
+        /* Large Glowing Stars */
+        .stars-large {
+            background-image: 
+                radial-gradient(3px 3px at 50px 100px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 250px 300px, #ffebd9, rgba(0,0,0,0)),
+                radial-gradient(3.5px 3.5px at 450px 150px, #d2e9ff, rgba(0,0,0,0));
+            background-size: 500px 500px;
+            animation: driftCosmic 50s linear infinite, twinkle 6s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes driftCosmic {
+            from { transform: translateY(0px) translateX(0px); }
+            to { transform: translateY(-100px) translateX(-50px); }
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.9; }
+            100% { opacity: 0.4; }
+        }
+
+        /* ========================================================
+           1. THE INITIAL INTRO / ENVELOPE SCREEN
+        ======================================================== */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #0b0f19;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1.5s ease, transform 1.5s ease;
+            padding: 20px;
+        }
+
+        .envelope-card {
+            background-color: #ede2c4;
+            background-image: var(--paper-texture-url);
+            padding: 60px 40px;
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9), inset 0 0 30px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            border: 2px solid #d4c09d;
+            position: relative;
+            z-index: 10;
+        }
+
+        .envelope-title {
+            font-family: var(--header-font);
+            font-size: 1.5rem;
+            color: #4a3429;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            line-height: 1.5;
+        }
+
+        .envelope-subtitle {
+            font-family: var(--handwriting-font);
+            font-size: 2.8rem;
+            color: #724c3e;
+            margin-bottom: 40px;
+            line-height: 1;
+        }
+
+        .open-btn {
+            background-color: #724c3e;
+            color: #f1e4c7;
+            border: none;
+            padding: 12px 35px;
+            font-family: Arial, sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 2px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .open-btn:hover {
+            background-color: #593b30;
+            transform: translateY(-2px);
+        }
+
+        /* ========================================================
+           2. MUSIC PLAYER STYLES
+        ======================================================== */
+        .audio-player-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 5000;
+            background: rgba(241, 228, 199, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 10px 15px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid #d4c09d;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 1s ease 1s, transform 1s ease 1s;
+        }
+
+        .audio-player-container.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .music-disc {
+            width: 24px;
+            height: 24px;
+            background: #724c3e;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #f1e4c7;
+            font-size: 0.7rem;
+            animation: spin 3s linear infinite;
+        }
+
+        .song-details {
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+            color: #4a3429;
+        }
+
+        .song-title {
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .song-artist {
+            font-size: 0.65rem;
+            opacity: 0.8;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ========================================================
+           3. DYNAMIC SCROLL PROGRESS TRACKER
+        ======================================================== */
+        .scroll-tracker {
+            position: fixed;
+            right: 30px;
+            top: 10%;
+            height: 80%;
+            width: 2px;
+            background: rgba(212, 192, 157, 0.3);
+            z-index: 5000;
+            opacity: 0;
+            transition: opacity 1s ease 1s;
+        }
+
+        .scroll-tracker.show {
+            opacity: 1;
+        }
+
+        .tracker-heart {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 0%; 
+            color: #d4c09d;
+            font-size: 1.5rem;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            transition: top 0.1s linear;
+        }
+
+        /* ========================================================
+           4. THE 6-FOOT LETTER SCROLL STYLES
+        ======================================================== */
+        .letter-scroll-outer {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+            z-index: 5;
+            background-color: #f1e4c7; 
+            background-image: var(--paper-texture-url);
+            background-repeat: repeat;
+            
+            /* Enforcing the 6-foot scale (6912px tall) */
+            min-height: 6912px;
+            
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), inset 0 0 40px rgba(0,0,0,0.1);
+            border-left: 3px solid #d4c09d;
+            border-right: 3px solid #d4c09d;
+            border-radius: 4px;
+            
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0; 
+            transform: translateY(50px);
+            transition: opacity 2s ease, transform 2s ease;
+        }
+
+        .letter-revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .letter-body {
+            flex-grow: 1;
+            padding: 150px 80px; 
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 410px; 
+        }
+
+        /* ========================================================
+           5. SCROLL FADE-IN ANIMATION EFFECTS
+        ======================================================== */
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1), transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+            width: 100%;
+        }
+
+        .reveal-element.active {
+            opacity: 0.95;
+            transform: translateY(0);
+        }
+
+        /* Main Handwriting Formatting */
+        .paragraph {
+            font-family: var(--handwriting-font);
+            font-size: 2.6rem; 
+            line-height: 1.2;
+            color: #2a1e17; 
+            max-width: 85%;
+            margin: 0;
+            letter-spacing: 1px;
+            word-spacing: 4px;
+        }
+
+        /* Opening Greeting Style */
+        .letter-header {
+            font-family: var(--header-font);
+            font-size: 1.8rem;
+            border-bottom: 1px solid rgba(74, 52, 41, 0.15);
+            padding-bottom: 25px;
+            width: 100%;
+            color: #4a3429;
+        }
+
+        .letter-accent {
+            width: 100%;
+            text-align: center;
+            font-size: 3.5rem;
+            color: #724c3e;
+            padding: 20px 0;
+            font-family: var(--handwriting-font);
+        }
+
+        /* Easter Egg Bounty Stamp Design */
+        .bounty-stamp {
+            width: 100%;
+            text-align: center;
+            font-family: var(--bounty-font);
+            color: #5e1914;
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            border: 3px double #5e1914;
+            max-width: 320px;
+            margin: 0 auto;
+            padding: 10px;
+            opacity: 0.75;
+            transform: rotate(-3deg);
+        }
+
+        .letter-footer {
+            font-family: var(--handwriting-font);
+            font-size: 2.6rem;
+            align-self: flex-end; 
+            border-top: 1px solid rgba(74, 52, 41, 0.15);
+            padding: 50px 0 0 100px;
+            width: 100%;
+            text-align: right;
+            line-height: 1.2;
+        }
+
+        .signature {
+            font-family: var(--handwriting-font);
+            font-size: 3.5rem;
+            color: #724c3e;
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4c09d;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c2b280;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================
+       BACKGROUND STAR LAYERS
+    ======================================================== -->
+    <div class="starry-void">
+        <div class="stars-layer stars-small"></div>
+        <div class="stars-layer stars-medium"></div>
+        <div class="stars-layer stars-large"></div>
+    </div>
+
+    <!-- ========================================================
+       FRONT PAGE COVER / ENVELOPE
+    ======================================================== -->
+    <div id="intro-screen">
+        <div class="envelope-card">
+            <h1 class="envelope-title">For Althea</h1>
+            <p class="envelope-subtitle">A piece of my heart unrolled...</p>
+            <button class="open-btn" onclick="openLetter()">Open Letter</button>
+        </div>
+    </div>
+
+    <!-- ========================================================
+       FLOATING AUDIO PLAYER
+    ======================================================== -->
+    <div class="audio-player-container" id="player-container">
+        <div class="music-disc">♫</div>
+        <div class="song-details">
+            <span class="song-title">Remember You</span>
+            <span class="song-artist">Dominurmom</span>
+        </div>
+        <audio id="bg-music" src="music.mp3" loop controls style="height: 24px; width: 140px;"></audio>
+    </div>
+
+    <!-- ========================================================
+       SCROLL PROGRESS TRACKER (HEART METER)
+    ======================================================== -->
+    <div class="scroll-tracker" id="tracker-bar">
+        <div class="tracker-heart" id="tracker-heart">♥</div>
+    </div>
+
+    <!-- ========================================================
+       THE MAIN 6-FOOT SCROLL
+    ======================================================== -->
+    <div class="letter-scroll-outer" id="main-scroll">
+        
+        <div class="letter-body">
+            
+            <!-- SECTION 1 -->
+            <div class="reveal-element active">
+                <p class="paragraph letter-header">Dearest Althea,</p>
+            </div>
+
+            <div class="reveal-element">
+                <p class="paragraph">
+                    I know this page keeps going, and you might wonder why it’s so long. But the truth is, two months ago, you walked into my life, and ever since then, my world has felt a whole lot bigger. I needed a canvas this huge just to find the space for everything I want to tell you.
+                </p>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    When I say I love everything about you, I mean it from the bottom of my heart. The way you think, the way you speak, the person you are—it’s rare to find someone who impacts you so deeply in such a short amount of time. You are incredibly special to me, Althea.
+                </p>
+            </div>
+
+            <div class="reveal-element">
+                <p class="paragraph">
+                    I know you carry a lot on your shoulders. I know how much your family means to you, how hard you want to work to help them, and how you look at the future with so much responsibility. I admire your strength so much, but it breaks my heart when you tell me that I "deserve someone better."
+                </p>
+            </div>
+
+            <div class="reveal-element">
+                <p class="paragraph">
+                    Please don't decide what I deserve for me. Because right now, the person I want to be here for, the person I want to support, is you. Even when things are complicated, even when you feel like you have to lock your heart away or focus entirely on your goals, I want you to know you don't have to carry the weight of the world completely alone. You deserve to be cared for, too.
+                </p>
+            </div>
+
+            <!-- SECTION 3: ADDRESSING CLOSING DISTANCE -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    You never really tell me how you actually feel anymore. Well, you used to, but you never truly express yourself to me, and I think you're afraid of what I might think of you. But to be completely honest, I will never judge you for anything. You already know this because I have said it before: I will always choose, defend, and love you until the day I die.
+                </p>
+            </div>
+
+            <!-- SECTION: REHAN'S VULNERABILITY CONFESSION -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    To be honest, I was so afraid of telling you my feelings. When I sent you that paragraph, I immediately shut my phone and just stared into my blanket with my heart pounding and my throat closing up, feeling like someone was choking me. All I could think was that when I woke up, there was a chance I might lose you forever—and that is my biggest fear. I never told you this, but I am so afraid of losing you. It is actually stupid, but I don't care. All I want to say is that I will always love you, I will always be proud of you, and I will always be here for you.
+                </p>
+            </div>
+
+            <!-- COMBINED SECTION: MILESTONE, LITTLE THINGS, & SAFE PLACE -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    It honestly feels crazy to think about, but we just hit exactly two months since we first met on March 29th. In such a short time, you’ve completely flipped my world upside down in the best way possible. I find myself smiling like an idiot at my screen during the quiet moments, completely melted by the little things—like hearing your laugh or just sharing our favorite games together. I know your mind races with a million overthoughts, and you tend to hide behind a joke when things get heavy, but I want to remind you that you never have to be strong with me. You can drop your guard completely. I will always be the safe place you can run to when the world gets too loud.
+                </p>
+            </div>
+
+            <!-- SECTION 4: THE BASKETBALL PLAYER & QUEEN PROMISE -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    And I know you like someone else, and why wouldn't you? He plays basketball, he is smart, strong, athletic, and rich. To be completely honest, compared to that, I feel like I am nothing. But I give you my word: if you put your trust and love in me, I will make you feel like a Queen and give you absolutely everything you want.
+                </p>
+            </div>
+
+            <!-- EASTER EGG BOUNTY POSITION -->
+            <div class="reveal-element">
+                <div class="bounty-stamp">TOTAL BOUNTY:<br>67,000,000 BERRIES</div>
+            </div>
+
+            <!-- BREAK SECTION -->
+            <div class="reveal-element">
+                <div class="letter-accent">✦ <span>✦</span> ✦</div>
+            </div>
+
+            <!-- SECTION 5: THE VISIT PROMISE -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    A promise is a promise, and next year, I am coming to the Philippines. I am going to see you, look at the person who changed my days, and remind you in person that you are worth every single mile.
+                </p>
+            </div>
+
+            <!-- SECTION 6: FUTURE EXPEDITIONS -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    But I don't want our journey to stop there. I want us to explore the world together. I want us to visit Japan, and I want to take you to the city of love, Paris. I know we are young right now, and to be completely honest, I’m not in a situation yet where I can easily afford all of it. But if you put your trust and your love in me, I promise you that I will make every single one of your dreams come true, no matter how big they are.
+                </p>
+            </div>
+
+            <!-- PARAGRAPH (REMOVED FUTURE PRESSURE / UPDATED TO TOGETHER FOREVER) -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    You are my world, and I will do absolutely anything for you. Even though we come from different religions, different traditions, and speak different languages—none of that matters to me. You are all that matters to me. So please, stay. Be with me for the rest of my life, and let's be together forever.
+                </p>
+            </div>
+
+            <!-- DEEPEST SOUL DECLARATION PARAGRAPH -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    I just want you to know that for as long as I'm alive, you will always be loved. I have never loved anyone or anything as deeply as I love you, and I mean that with my entire soul and heart. You are beautiful, you are kind, you are sweet, and it kills me when you don't think that—because I know that you are everything to me. I love you with everything that I have. And even though I know you don't have the same feelings for me as I do for you, I shall wait. For I love you, and you alone.
+                </p>
+            </div>
+
+            <!-- SECTION 7: UNCONDITIONAL FORM OF LOVE -->
+            <div class="reveal-element">
+                <p class="paragraph">
+                    I wanted to say this for a long time, but YES, I will love you even if you get upset. I know that you are sensitive and you hide it with a smile or a joke, but I'll love you when you overthink about something or cry about the smallest things because that's who you are, and I love that about you. You care too deeply and you get attached easily. We are humans after all; we humans love and care so much that without the person we love, or if we lose our power to love and care, we are miserable. So yes, I'll love you in any form and in any condition. Even if we are not meant to be in the future, if we stay friends forever, I'll still love you—and I intend to be your last.
+                </p>
+            </div>
+
+            <!-- SECTION 8 (CLOSING) -->
+            <div class="reveal-element">
+                <div class="letter-footer">
+                    <p style="text-align: left; margin-bottom: 50px; line-height: 1.2;">
+                        You don't have to figure everything out right now. Just know that right here, right now, you have someone who cares about you more than words can fully say, and who is ready to give you the world.
+                    </p>
+                    Always right here for you,
+                    <span class="signature">Rehan</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================================
+       LOGIC JAVASCRIPT
+    ======================================================== -->
+    <script>
+        function openLetter() {
+            const intro = document.getElementById('intro-screen');
+            const letter = document.getElementById('main-scroll');
+            const player = document.getElementById('player-container');
+            const tracker = document.getElementById('tracker-bar');
+            const music = document.getElementById('bg-music');
+            
+            intro.style.opacity = '0';
+            intro.style.transform = 'scale(0.95)';
+            
+            letter.classList.add('letter-revealed');
+            player.classList.add('show');
+            tracker.classList.add('show');
+            
+            music.play().catch(error => {
+                console.log("Autoplay blocked by browser. Music can be unmuted on the overlay player.");
+            });
+            
+            setTimeout(() => {
+                intro.style.display = 'none';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1500);
+        }
+
+        window.addEventListener('scroll', () => {
+            const heart = document.getElementById('tracker-heart');
+            const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (window.pageYOffset / totalHeight) * 100;
+            heart.style.top = `${Math.min(Math.max(progress, 0), 100)}%`;
+
+            const reveals = document.querySelectorAll('.reveal-element');
+            const triggerPoint = window.innerHeight * 0.82; 
+
+            reveals.forEach(reveal => {
+                const elementTop = reveal.getBoundingClientRect().top;
+                if (elementTop < triggerPoint) {
+                    reveal.classList.add('active');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
